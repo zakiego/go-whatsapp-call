@@ -6,3 +6,32 @@ testdata/private/
 auth/
 *.db-shm
 *.db-wal
+qr.png
+
+# Go
+/whatsapp-call
+*.test
+*.out
+go.work.sum
+
+# Node and the site
+node_modules/
+.next/
+out/
+.source/
+*.tsbuildinfo
+coverage/
+
+# Secrets and local config
+.env*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log

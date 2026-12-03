@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/zakiego/go-whatsapp-call/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: Documentation
+    url: https://go-whatsapp-call.zakiego.com/docs
+    about: Quick start, the CLI, how a call works and the protocol.

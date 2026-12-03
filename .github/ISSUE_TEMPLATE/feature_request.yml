@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest something go-whatsapp-call should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The problem or the situation, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like go-whatsapp-call to do
+      description: How you picture it working. Keep in mind it places one-way 1:1 calls today and has no official WhatsApp API behind it.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

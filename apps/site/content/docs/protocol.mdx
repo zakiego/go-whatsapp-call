@@ -1,4 +1,7 @@
-# WhatsApp 1:1 voice call, caller side: protocol spec
+---
+title: Protocol reference
+description: The wire facts of a 1:1 WhatsApp voice call from the caller's side, stanza by stanza and byte by byte.
+---
 
 This is the reference an implementer works from. It describes wire facts only:
 stanza shapes, byte layouts, constants, key derivations, timings and ordering.
@@ -9,9 +12,9 @@ path is described and deviations used in our test are called out.
 
 Every fact is tagged where it matters:
 
-- **[trace]** confirmed by decoding bytes from the real call trace
-- **[ref]** what the reference implementation does; not independently confirmed
-- **[inferred]** a reasoned conclusion that neither source states directly
+- [trace] confirmed by decoding bytes from the real call trace
+- [ref] what the reference implementation does; not independently confirmed
+- [inferred] a reasoned conclusion that neither source states directly
 
 Placeholders: `<self>` is our LID user part, `<peer>` the callee's LID user part,
 `<selfDev>` our device number, `<callid>` the call ID, `<ssrc>` our uplink SSRC.
@@ -36,18 +39,18 @@ length on the native side (section 5.6), and the downlink keys are now confirmed
 |---|---|---|
 | Our device LID | `<self>:<selfDev>@lid` | session credentials (`me.lid`). Used as `call-creator`, as HKDF info for uplink keys and as SSRC info. |
 | Peer bare LID | `<peer>@lid` | LID mapping for the peer's phone number |
-| Peer device list | `<peer>@lid` for device 0, `<peer>:<n>@lid` for others | USync device query for the peer bare LID. Device 0 (the primary phone) is written **without** `:0` on the wire. |
+| Peer device list | `<peer>@lid` for device 0, `<peer>:<n>@lid` for others | USync device query for the peer bare LID. Device 0 (the primary phone) is written without `:0` on the wire. |
 | Device-qualified LID for crypto | always `<user>:<device>@lid`, device 0 written as `:0` | needed for keys and SSRCs, see section 6 |
 
 The offer `<to>` children and the relay's `<participant>` list both use the
-bare form for device 0 **[trace]**. The native peer derives its SSRC and keys
-from `<peer>:0@lid` **[trace]**. A Go implementation must keep both forms.
+bare form for device 0 [trace]. The native peer derives its SSRC and keys
+from `<peer>:0@lid` [trace]. A Go implementation must keep both forms.
 
 ## 2. Signaling
 
 All call signaling is a `<call>` stanza with exactly one child. The envelope
 carries only `to` and `id`; `id` is a fresh message tag from the session
-(Baileys format `NNNNN.NNNNN-<counter>`, any unique string works) **[ref]**.
+(Baileys format `NNNNN.NNNNN-<counter>`, any unique string works) [ref].
 
 ```
 <call to="<destination jid>" id="<message tag>">
@@ -64,9 +67,9 @@ acked; Baileys and whatsmeow do that automatically (section 2.7).
 1. Resolve the peer bare LID from the phone number.
 2. Fetch the peer's device list (USync, `context=message`, device protocol). Keep all devices, including device 0 as `<peer>@lid`.
 3. Make sure a Signal session exists for every device. For missing ones fetch prekey bundles: `<iq xmlns="encrypt" type="get" to="s.whatsapp.net"><key><user jid="..."/>...</key></iq>` and build sessions. This is the normal message-sending path.
-4. Generate `callId` = 16 random bytes as 32 uppercase hex characters **[ref]** (the trace shows 32 uppercase hex).
+4. Generate `callId` = 16 random bytes as 32 uppercase hex characters [ref] (the trace shows 32 uppercase hex).
 5. Generate `callKey` = 32 random bytes.
-6. Derive uplink keys, uplink SSRC (slot 0) and the 9-entry stream plan now. The ack can arrive about 500 ms after the offer **[trace]**, and relay setup needs them.
+6. Derive uplink keys, uplink SSRC (slot 0) and the 9-entry stream plan now. The ack can arrive about 500 ms after the offer [trace], and relay setup needs them.
 
 ### 2.2 Call key encryption, per device
 
@@ -91,7 +94,7 @@ ciphertext) and wrap it:
 `type` is `pkmsg` when the session has an unacknowledged prekey message, else
 `msg`. `count` is always `"0"` in the reference.
 
-Reference quirk **[ref]**: it encrypts once for the peer bare LID only to learn
+Reference quirk [ref]: it encrypts once for the peer bare LID only to learn
 whether the result is `pkmsg`, throws that ciphertext away, then encrypts again
 per device. That wastes one Signal message counter. A clean implementation
 should encrypt once per device and include `<device-identity>` if any of those
@@ -99,7 +102,7 @@ should encrypt once per device and include `<device-identity>` if any of those
 
 ### 2.3 Outgoing `<offer>`
 
-Envelope: `to = <peer>@lid` (bare) **[ref]**. An earlier WASM-based caller sent
+Envelope: `to = <peer>@lid` (bare) [ref]. An earlier WASM-based caller sent
 the same offer to `<peer>:0@lid` and it also worked, so the server accepts
 either.
 
@@ -107,7 +110,7 @@ Children, in this order:
 
 | # | Element | Attributes | Content | Notes |
 |---|---|---|---|---|
-| 1 | `privacy` | none | 11 raw bytes | Reference sends the constant `04 01 2b d2 d6 dd bc c7 dd c1 2c` (override `CALL_PRIVACY_HEX`). The WASM caller sent the peer's own 11-byte trusted-contact token (tctoken) here, which also begins `04 01`. **[inferred]** This is the peer's tctoken; the server did not reject the reference's constant. |
+| 1 | `privacy` | none | 11 raw bytes | Reference sends the constant `04 01 2b d2 d6 dd bc c7 dd c1 2c` (override `CALL_PRIVACY_HEX`). The WASM caller sent the peer's own 11-byte trusted-contact token (tctoken) here, which also begins `04 01`. [inferred] This is the peer's tctoken; the server did not reject the reference's constant. |
 | 2 | `audio` | `enc="opus" rate="8000"` | none | |
 | 3 | `audio` | `enc="opus" rate="16000"` | none | |
 | 4 | `net` | `medium="3"` | none | Meaning of `3` unknown. The accept carried `medium="2"`. |
@@ -144,13 +147,13 @@ Rendered (bytes shown as hex, which is how Baileys prints binary content):
 
 The server replies with `<ack class="call" type="offer" id="<same tag>" from="<peer>@lid">`.
 `error` absent means success (the reference treats a missing `error` as `0`).
-Its children, as seen in a real ack **[trace of WASM caller log]**:
+Its children, as seen in a real ack [trace of WASM caller log]:
 
 | Child | Used by reference | Content |
 |---|---|---|
 | `relay` | yes (it is the first child, and the reference only reads the first child) | relay allocation, below |
 | `user jid="<peer>@lid" country_code=".."` with `<device jid=.../>` children | no | the device list the server fanned out to |
-| `rte` | no | 6 bytes: IPv4 + BE16 port. **[inferred]** our public reflexive address as seen by the server |
+| `rte` | no | 6 bytes: IPv4 + BE16 port. [inferred] our public reflexive address as seen by the server |
 | `uploadfieldstat`, `userrate` | no | empty |
 | `voip_settings uncompressed="1" jid="<device>"` | no | one per peer device, about 13.6 KB of JSON tuning (aec, bwe, ...) |
 
@@ -166,9 +169,9 @@ Attributes:
 | `self_pid` | `1` | our participant id |
 | `peer_pid` | `0` | the peer's primary participant id |
 | `joinable` | `1` | not used |
-| `attribute_padding` | `1` | not used. **[inferred]** tells the client the relay pads STUN attributes to 4 bytes |
+| `attribute_padding` | `1` | not used. [inferred] tells the client the relay pads STUN attributes to 4 bytes |
 
-Children are **flat** under `<relay>` (no `<transport>` wrapper in practice; the
+Children are flat under `<relay>` (no `<transport>` wrapper in practice; the
 reference parser accepts both). Order seen: participants, tokens, auth tokens,
 key, endpoints, hbh_key.
 
@@ -177,10 +180,10 @@ key, endpoints, hbh_key.
 | `participant` | `pid`, `jid` | none | pid to JID map. pid 0 = `<peer>@lid` (the phone), 2..n = other peer devices. pid 1 (us) is not listed. |
 | `token` | `id` (index) | relay token, raw bytes (192 to 195 bytes seen, starting `09 0f 01`) | STUN RELAY-TOKEN for endpoints whose `token_id` equals this `id` |
 | `auth_token` | `id` | raw bytes (70 seen, starting `09 03`) | ICE ufrag for the DataChannel transport (base64 of these bytes), selected by the endpoint's `auth_token_id` |
-| `key` | none | 24 ASCII characters: standard base64 text of 16 bytes | Used **as the ASCII text**, not decoded: STUN MESSAGE-INTEGRITY key and ICE pwd |
+| `key` | none | 24 ASCII characters: standard base64 text of 16 bytes | Used as the ASCII text, not decoded: STUN MESSAGE-INTEGRITY key and ICE pwd |
 | `hbh_key` | none | 40 ASCII characters: base64 text of 30 bytes | hop-by-hop SRTP material, only for group calls. Unused for 1:1 E2E. |
 | `te2` (or `te`) | `relay_id`, `relay_name`, `token_id`, `auth_token_id`, `domain_name`, `c2r_rtt`, optionally `is_fna="1"`, `protocol` | endpoint blob, below | one relay address each |
-| `warp_mi_tag_len` | none | decimal text | absent in the real ack; default **4** |
+| `warp_mi_tag_len` | none | decimal text | absent in the real ack; default 4 |
 | `conn_id` | none | 8 bytes | absent in the real ack; then derived (section 3.5) |
 
 Other transport fields the parser knows (all absent in our ack): `auth_token_id`,
@@ -199,7 +202,7 @@ If the blob has neither length the reference falls back to an `addr` attribute
 (`ip` or `ip:port`) and a `port` attribute. A relay normally appears twice, once
 per address family, with identical attributes. The real ack listed three relays,
 six endpoints, ordered by ascending `c2r_rtt` (13, 35, 49 ms): one ISP-hosted
-relay (`is_fna="1"`, port 3480) then two Meta edge relays (port 3478) **[trace]**.
+relay (`is_fna="1"`, port 3480) then two Meta edge relays (port 3478) [trace].
 
 Selecting credentials for an endpoint:
 
@@ -225,7 +228,7 @@ at this point.
 
 Every outgoing `<call>` gets `<ack class="call" type="<child tag>" id="<same id>" from="<peer>@lid">`.
 Seen: the ack for `relaylatency` echoes `<relaylatency call-creator=".." call-id=".."/>`;
-acks for `terminate`, `transport` and `mute_v2` are empty **[WASM caller log]**.
+acks for `terminate`, `transport` and `mute_v2` are empty [WASM caller log].
 The reference waits up to 15 s per ack and only parses the offer ack.
 
 ### 2.7 What we must ack
@@ -248,11 +251,11 @@ One per ringing device, each in its own `<call from="<device jid>">`:
 
 Meaning: that device is ringing. Reference reaction: mark state "ringing" and
 send `relaylatency` (2.9). First preaccept arrived about 1.0 s after the offer
-**[trace]**.
+[trace].
 
 ### 2.9 Outgoing `<relaylatency>`
 
-Purpose **[ref comment]**: tells the peer which relays we reach and how fast, so
+Purpose [ref comment]: tells the peer which relays we reach and how fast, so
 both converge on a common relay. Without it, the reference notes, the receiver
 never reaches relay-create success.
 
@@ -262,7 +265,7 @@ When:
 - on every incoming `relaylatency` from the peer (the peer sends several)
 - only if at least one relay transport is open; otherwise skip
 
-Shape: **one `<call>` per open IPv4 relay**, `to = <peer>@lid`, fresh `id`:
+Shape: one `<call>` per open IPv4 relay, `to = <peer>@lid`, fresh `id`:
 
 ```
 <call to="<peer>@lid" id="<tag>">
@@ -293,7 +296,7 @@ Shape: **one `<call>` per open IPv4 relay**, `to = <peer>@lid`, fresh `id`:
 </call>
 ```
 
-Observed **[trace]**: no `<relay>`, no `<raw_e2e>`, no `<device>`. The
+Observed [trace]: no `<relay>`, no `<raw_e2e>`, no `<device>`. The
 accepting device is the envelope's `from` (bare `<peer>@lid` means device 0).
 Reference reaction: state "active", remember `from` as the active device, then
 ignore later `terminate`/`reject` from any other device. If an accept ever
@@ -301,8 +304,8 @@ carries `<relay>`, the reference re-targets uplink media to its first IPv4
 endpoint; if it carries `<raw_e2e>` (base64, at least 32 bytes) it would key
 from that instead of the call key. Neither happened.
 
-Downlink media from the phone arrived about 0.3 s **before** the accept stanza
-**[trace]**.
+Downlink media from the phone arrived about 0.3 s before the accept stanza
+[trace].
 
 ### 2.11 Outgoing `<mute_v2>`
 
@@ -354,8 +357,8 @@ after the header, magic cookie `0x2112A442`, 12-byte transaction ID), then TLV
 attributes (`type` BE16, `length` BE16 = unpadded value length, value, zero
 padding to a 4-byte boundary).
 
-MESSAGE-INTEGRITY (`0x0008`, 20 bytes) **[trace, verified on allocate, allocate
-success, binding request and binding success]**:
+MESSAGE-INTEGRITY (`0x0008`, 20 bytes) [trace, verified on allocate, allocate
+success, binding request and binding success]:
 
 ```
 key   = the <key> text as ASCII bytes (24 bytes), not base64-decoded
@@ -408,7 +411,7 @@ Attributes in this exact order:
 | next | `00 16 00 08` + 8 bytes | CONNECTION-ID |
 | next | `00 08 00 14` + 20 bytes | MESSAGE-INTEGRITY |
 
-Trace example **[trace]**: total 356 bytes = 20 header + (4 + 196) token +
+Trace example [trace]: total 356 bytes = 20 header + (4 + 196) token +
 (4 + 96) subscription + (4 + 8) connection ID + (4 + 20) MI; header length
 `0x0150` = 336.
 
@@ -435,8 +438,8 @@ varints elided:
 ...
 ```
 
-All nine SSRCs come from **our own** LID (the plan subscribes our slots, not
-the peer's) **[trace]**.
+All nine SSRCs come from our own LID (the plan subscribes our slots, not
+the peer's) [trace].
 
 ### 3.5 CONNECTION-ID
 
@@ -449,17 +452,17 @@ conn_id = 00 01 || BE16(port XOR 0x2112) || BE32(ipv4 XOR 0x2112A442)
 ```
 
 Example for `192.0.2.10:3480`: `00 01 2c 8a e1 12 a6 48`. The trace allocate
-carried exactly this form for its relay **[trace]**. The port is the relay's
+carried exactly this form for its relay [trace]. The port is the relay's
 port from the ack, not a transport remap. The reference also accepts `conn_id`
 text as 16 hex chars, a decimal uint64, or base64 of 8 bytes. For non-IPv4 it
 falls back to `00 01 2c 84 || SHA-256("ip:port")[0:4]`.
 
 A mismatch is reported by the relay as `0x0113` with ERROR-CODE 452 "Xor Relayed
-Address Mismatch" **[ref comment]**.
+Address Mismatch" [ref comment].
 
 ### 3.6 Relay responses
 
-**Allocate success `0x0103`** **[trace]**, 68 bytes:
+Allocate success `0x0103` [trace], 68 bytes:
 
 ```
 01 03 00 30 21 12 a4 42 <txid of our allocate>
@@ -471,16 +474,16 @@ Address Mismatch" **[ref comment]**.
 If it carries a CONNECTION-ID, adopt it for later messages. Matching on
 transaction ID is not required; any `0x0103` counts.
 
-**Allocate error `0x0113`**: read ERROR-CODE, close this relay, fail media over
+Allocate error `0x0113`: read ERROR-CODE, close this relay, fail media over
 (3.10).
 
-**Binding request `0x0001`** from the relay, 44 bytes: header + MI only. Reply
-immediately with **binding success `0x0101`**: same transaction ID, MI as the
-only attribute (44 bytes total). No XOR-MAPPED-ADDRESS in our reply **[trace]**.
+Binding request `0x0001` from the relay, 44 bytes: header + MI only. Reply
+immediately with binding success `0x0101`: same transaction ID, MI as the
+only attribute (44 bytes total). No XOR-MAPPED-ADDRESS in our reply [trace].
 In the trace the relay sent one binding request about 240 ms after allocate
 success and then echoed our `0x0101` back twice; incoming `0x0101` is harmless.
 
-**Keepalive response `0x0802`**: 20 bytes, same transaction ID as the keepalive.
+Keepalive response `0x0802`: 20 bytes, same transaction ID as the keepalive.
 
 ### 3.7 Keepalive indication `0x0801`
 
@@ -491,8 +494,8 @@ success and then echoed our `0x0101` back twice; incoming `0x0101` is harmless.
 ```
 
 The relay answers `08 02 00 00 21 12 a4 42 <same 12 bytes>` within about 20 ms
-**[trace]**. Sent once at the moment the relay becomes ready, then every
-**1100 ms** (`CALL_RELAY_KEEPALIVE_INTERVAL_MS`, minimum 250).
+[trace]. Sent once at the moment the relay becomes ready, then every
+1100 ms (`CALL_RELAY_KEEPALIVE_INTERVAL_MS`, minimum 250).
 
 ### 3.8 Relay ping `0x0804` (defined, not used)
 
@@ -528,7 +531,7 @@ never answered (see 4.6).
 
 ### 3.10 Which relay carries media
 
-- The relay list order from the ack is kept. Endpoint index 0 (lowest `c2r_rtt`) is the **primary**.
+- The relay list order from the ack is kept. Endpoint index 0 (lowest `c2r_rtt`) is the primary.
 - Media starts on the first relay that becomes ready. If that is not the primary, media later moves to the primary as soon as the primary becomes ready.
 - On `0x0113` from any relay while media runs, media moves to any other relay in `ready` or `bound`.
 - Media is sent to exactly one relay at a time.
@@ -552,12 +555,12 @@ Per relay address:
 1. Create a peer connection with default configuration (no ICE servers).
 2. Create a DataChannel: label `pre-negotiated`, `negotiated: true`, `id: 0`, `ordered: false`, `maxRetransmits: 0`, `priority: high`, binary messages. Because it is pre-negotiated, no DCEP open message is exchanged.
 3. Create an offer and set it as local description unchanged.
-4. Build the remote **answer** by copying the local offer SDP and editing it:
+4. Build the remote answer by copying the local offer SDP and editing it:
 
 | Edit | Result |
 |---|---|
 | `a=setup:actpass` | `a=setup:passive` (relay is the DTLS server, we are the DTLS client). `a=setup:active` only if `enable_edgeray_dtls_active_mode`, which nothing in the stanza sets. |
-| `a=ice-ufrag:` | base64 (standard alphabet, with `=` padding) of the endpoint's **auth token** bytes; if the relay has no auth token, base64 of its **relay token** |
+| `a=ice-ufrag:` | base64 (standard alphabet, with `=` padding) of the endpoint's auth token bytes; if the relay has no auth token, base64 of its relay token |
 | `a=ice-pwd:` | the relay `key` text (24 chars, includes `==`) |
 | `a=fingerprint:` | `sha-256 F9:CA:0C:98:A3:CC:71:D6:42:CE:5A:E2:53:D2:15:20:D3:1B:BA:D8:57:A4:F0:AF:BE:0B:FB:F3:6B:0C:A0:68` (fixed for all relays) |
 | `a=ice-options:` lines | removed |
@@ -570,7 +573,7 @@ port (5000 in libwebrtc).
 
 5. Set that as the remote description. ICE then runs our checks against the single host candidate (standard ICE, so STUN USERNAME `<auth token b64>:<our ufrag>` and integrity keyed with the relay key text, [inferred]), DTLS handshakes with us as client, SCTP associates, and the DataChannel opens.
 
-Go/pion notes **[inferred]**: the ufrag is 96 characters and both ufrag and
+Go/pion notes [inferred]: the ufrag is 96 characters and both ufrag and
 pwd contain `+`, `/` and `=`; check that the ICE agent accepts them. The relay
 certificate must be pinned to the fingerprint above. Our own certificate can be
 any self-signed one; the relay has no way to know its fingerprint.
@@ -600,7 +603,7 @@ Inbound demultiplexing by first bytes:
 | length >= 20, top 2 bits of byte 0 are 0, bytes 4..7 are the magic cookie | STUN |
 | byte 0 in 20..25, byte 1 `0xFE`, byte 2 `0xFD` or `0xFF` | DTLS (not expected inside the channel) |
 | version 2 and byte 1 in 192..223 | RTCP |
-| version 2 and `byte1 & 0x7F` < 64 or >= 96 | RTP |
+| version 2 and `byte1 & 0x7F` \< 64 or >= 96 | RTP |
 
 ### 4.4 Buffering, timeouts, ICE restart, RTT
 
@@ -630,10 +633,10 @@ on 3478 was not tested.
 | Field | Value |
 |---|---|
 | V, P, X, CC | 2, 0, 1, 0 (byte 0 = `0x90`) |
-| M | 0 on every packet **[trace]** |
+| M | 0 on every packet [trace] |
 | PT | 120 (byte 1 = `0x78`) |
-| Sequence number | starts at **1**, +1 per packet, wraps to 0 and increments ROC |
-| Timestamp | starts at a random value in `0..0x7FFF`, +**2880** per packet |
+| Sequence number | starts at 1, +1 per packet, wraps to 0 and increments ROC |
+| Timestamp | starts at a random value in `0..0x7FFF`, +2880 per packet |
 | Clock | 48 kHz RTP clock (2880 = 60 ms), while the codec runs at 16 kHz |
 | SSRC | our slot-0 participant SSRC |
 
@@ -650,8 +653,8 @@ Profile `0xDEBE`, written right after the 12-byte header:
 | audio piggyback | `de be 00 01 30 01 00 00` (one RFC 8285 one-byte element, id 3, len 1, value 0, padded) | native client: from the 3rd packet on |
 
 The native phone used `debe0000` for its first two packets and the piggyback
-form after that **[trace]**. The reference keeps the empty form because its
-author saw the receiver stop playing with piggyback on **[ref comment]**. Our
+form after that [trace]. The reference keeps the empty form because its
+author saw the receiver stop playing with piggyback on [ref comment]. Our
 uplink in the trace was 526 of 526 packets with the empty form, and the phone
 played it.
 
@@ -672,7 +675,7 @@ computed over header, extension and ciphertext plus ROC. Packet length = 12 + 4
 
 ### 5.5 Pacing
 
-- Prebuffer 1 frame, then send one packet every 60 ms on an absolute schedule: `next += 60 ms; sleep(max(0, next - now))`. This avoids drift; bursty delivery makes the phone play too fast or slow **[ref comment]**.
+- Prebuffer 1 frame, then send one packet every 60 ms on an absolute schedule: `next += 60 ms; sleep(max(0, next - now))`. This avoids drift; bursty delivery makes the phone play too fast or slow [ref comment].
 - If no frame is ready at a tick, nothing is sent and the timestamp does not advance (the reference never hits this because it pre-encodes the clip).
 - Uplink media starts as soon as a relay is ready, before the accept. In the trace the first RTP left 4.2 s before the accept and the phone's receiver report later showed no loss.
 
@@ -685,7 +688,7 @@ Cleartext layouts the reference sends:
 | Packet | Bytes | Layout |
 |---|---|---|
 | SDES (PT 202) | 32 | `81 ca 00 07` `<ssrc>` `01` `<len>` `<CNAME ASCII>` `00` + zero pad to 4. Reference CNAME: `node-load-<ssrc as 8 lowercase hex>` (18 chars, len byte `0x12`). Any CNAME should do. |
-| TFB, transport feedback (PT 208) | 12 | `81 d0 00 02` `<ssrc>` `BE32 rtpIndex` where `rtpIndex = (ROC << 16) | next sequence number` (the number the next RTP will use) |
+| TFB, transport feedback (PT 208) | 12 | `81 d0 00 02` `<ssrc>` `BE32 rtpIndex` where `rtpIndex = (ROC << 16) \| next sequence number` (the number the next RTP will use) |
 | Stream hello (PT 209) | 8 | `81 d1 00 01` `<ssrc>` |
 | AFB, application feedback (PT 206, FMT 15) | 20 | `8f ce 00 04` `<ssrc>` `<ssrc>` `00 x 8` |
 | SR (PT 200) | 28 | standard sender report; the reference never sends it on the MLow path |
@@ -700,10 +703,10 @@ Cadence, counting RTP packets sent (n = 1 for the first):
 | right after every RTP where n % 8 == 0 | TFB |
 | right after every RTP where n % 25 == 0 | AFB |
 
-Trace sequence **[trace]**: SDES, RTP 1, TFB(2), RTP 2..4, hello, RTP 5..8, TFB(9),
+Trace sequence [trace]: SDES, RTP 1, TFB(2), RTP 2..4, hello, RTP 5..8, TFB(9),
 ... AFB after RTP 25, 50, ...
 
-**Reference uplink SRTCP** (what was on the wire in the working call):
+Reference uplink SRTCP (what was on the wire in the working call):
 
 ```
 encrypted = header[0:8] || AES-128-CTR(uplink cipher key (label 0),
@@ -715,13 +718,13 @@ wire      = encrypted || trailer || tag
 ```
 
 So TFB is 20 bytes on the wire, hello 16, AFB 28, SDES 40. Verified: all
-uplink RTCP tags in the trace recompute with the label-1 key **[trace]**.
+uplink RTCP tags in the trace recompute with the label-1 key [trace].
 
-**Native peer SRTCP** (what the phone sent us) is standard RFC 3711 **[trace,
-4 of 4 packets verified]**:
+Native peer SRTCP (what the phone sent us) is standard RFC 3711 [trace,
+4 of 4 packets verified]:
 
-- session keys from the same 46-byte master, but PRF labels **0x03** (16-byte cipher key), **0x04** (20-byte auth key), **0x05** (14-byte salt)
-- tag **10 bytes** (HMAC-SHA1-80) over `header || ciphertext || E|index`
+- session keys from the same 46-byte master, but PRF labels 0x03 (16-byte cipher key), 0x04 (20-byte auth key), 0x05 (14-byte salt)
+- tag 10 bytes (HMAC-SHA1-80) over `header || ciphertext || E|index`
 - E flag set, index starts at 1
 - packets seen: SDES (46 bytes on the wire), TFB 208 (26), SR 200 (122, with a report block about our SSRC), AFB 206 (34)
 
@@ -746,9 +749,9 @@ then SDES, then RTP #1. Nothing else is required before RTP.
 
 ## 6. Downlink keys and `keygen="2"`
 
-**Finding [trace]**: the downlink uses exactly the same derivation as the
-uplink, with the call key we generated as IKM and the **answering device's
-device-qualified LID with an explicit `:0`** as HKDF info:
+Finding [trace]: the downlink uses exactly the same derivation as the
+uplink, with the call key we generated as IKM and the answering device's
+device-qualified LID with an explicit `:0` as HKDF info:
 
 ```
 master  = HKDF-SHA256(callKey, zero salt, "<peer>:0@lid", 46)
@@ -762,9 +765,9 @@ Evidence:
 - RTP: after reconstructing the wire ciphertext (see below) and decrypting with labels 0/2 from `<peer>:0@lid`, 116 packets give a consistent TOC distribution (`0x90` 67 times, `0x00` 43 times). Every other candidate (bare LID, other device numbers, PN JID, swapped key halves, HBH keys from `hbh_key`) gives uniformly random first bytes.
 - The phone's SSRC is slot 0 of `<peer>:0@lid`, which you already confirmed.
 
-**Why your MI check failed**: the trace never stored the downlink wire bytes.
+Why your MI check failed: the trace never stored the downlink wire bytes.
 For received RTP, the `relay_packet` record's `hex_full` is the reference's
-output **after** it decrypted with the wrong keys and **after** it stripped the
+output after it decrypted with the wrong keys and after it stripped the
 4-byte MI tag. The reference derived downlink keys from the first device in its
 list, the bare `<peer>@lid`, and its relock search never tries `:0`, so it
 never switched. `downlinkWire` in `testdata/private/real-call-1.json` is that
@@ -774,26 +777,26 @@ record with the bare-LID keys (logged in the `voip_node_e2e_srtp_active`
 marker as `downlinkCipherKeyHex`/`downlinkSaltHex`). The MI tag itself is gone
 and cannot be recovered.
 
-**What `keygen="2"` means [inferred, consistent with all of the above]**: both
+What `keygen="2"` means [inferred, consistent with all of the above]: both
 directions are keyed from the offerer's call key, each sender using its own
 device-qualified LID as HKDF info; no `raw_e2e` is exchanged. The reference has
 a second path where an `<accept>` with `<raw_e2e>` replaces the call key as IKM
 (first 32 bytes, same HKDF and PRF); that path was not exercised.
 
-**Downlink RTP MI tag**: not verified, because the trace lost it. The phone's
+Downlink RTP MI tag: not verified, because the trace lost it. The phone's
 packets leave room for exactly a 4-byte trailer (25-byte packets with a 20-byte
 header and 1-byte payload), so the uplink formula (label-1 key of
 `<peer>:0@lid`, 4 bytes, ROC appended) is the expected one. Test it on a fresh
 capture that logs raw inbound bytes.
 
-**Implementation rule**: map a bare device JID to `:0` before deriving keys or
+Implementation rule: map a bare device JID to `:0` before deriving keys or
 SSRCs, and pick the downlink LID from the accepting device (`from` of the
 `<call>` carrying `<accept>`), or match the first inbound SSRC against slots
 0..3 of every candidate device LID including `:0`.
 
 ## 7. Caller timeline
 
-Times are from the real call (t = 0 at `startCall`) **[trace]**.
+Times are from the real call (t = 0 at `startCall`) [trace].
 
 | t (s) | Step | Waits on |
 |---|---|---|
