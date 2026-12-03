@@ -6,7 +6,7 @@ Thanks for looking. go-whatsapp-call is a personal project with one maintainer, 
 
 - The Go library sits at the repo root: `call`, `relay`, `rtp`, `srtp`, `ssrc` and `mlow`. Pure Go, no cgo.
 - `cmd/whatsapp-call`: the CLI for manual test calls.
-- `docs/protocol.md`: the protocol spec the code follows.
+- `apps/site/content/docs/protocol.mdx`: the protocol spec the code follows, served at `/docs/protocol`.
 - `apps/site`: the website and docs (Next.js, Fumadocs).
 
 You need Go (the version in `go.mod`), Node 24 and pnpm (the version in `package.json`). The CLI also needs `ffmpeg` on your `PATH` to decode audio files.
@@ -48,7 +48,7 @@ CI runs these, plus `go test -race` on the library and the style check's own sel
 - Commits, branches, pull requests and changelog entries follow [docs/style/git.md](docs/style/git.md). In short: [Conventional Commits](https://www.conventionalcommits.org), one logical change per commit, and a change someone using go-whatsapp-call would notice adds one line under `## Unreleased` in `apps/site/content/docs/changelog.mdx`.
 - Text follows [docs/style/writing.md](docs/style/writing.md), code follows [docs/style/code.md](docs/style/code.md), and anything visible follows [docs/style/ui.md](docs/style/ui.md). `bash scripts/check-style.sh` checks the writing rules.
 - Add or update tests for behavior changes. A protocol change is checked against captured bytes before its first live call.
-- If a change touches the public API, the CLI or the wire protocol, update the docs in `apps/site/content/docs` and `docs/protocol.md` in the same PR.
+- If a change touches the public API, the CLI or the wire protocol, update the docs in `apps/site/content/docs` (the protocol reference included) in the same PR.
 - Don't put real names, phone numbers, LIDs, call keys or tokens in tests, fixtures or docs. Use placeholders that are plainly made up, like `6281234567890`.
 
 `AGENTS.md` has the full set of conventions.
