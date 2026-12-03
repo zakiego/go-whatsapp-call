@@ -40,7 +40,7 @@ real calls, and observing other implementations. No code is copied from them
 
 1. Downlink decryption: keys from the call key with `<peer>:0@lid` don't verify. The accept carried `<encopt keygen="2"/>` and no `raw_e2e`. Not needed for one-way playback; needed for two-way calls later.
 2. Codec (decided: MLow). Plain Opus played nothing in a live test. The working Node stack sends MLow (Meta's codec, from a libopus fork extracted from the app). Its license is unclear. Test whether plain Opus frames (TOC configs WhatsApp advertises: `opus` 8000/16000) play on the phone. If yes, run stock libopus (BSD) compiled to WebAssembly through wazero.
-3. License for go-whatsapp-call itself.
+3. License for go-whatsapp-call itself: MIT (`LICENSE`). `mlow/libopus.wasm` is still open (question 2).
 
 ## Testing
 
