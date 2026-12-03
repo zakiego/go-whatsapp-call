@@ -1,0 +1,6 @@
+# Captures from real calls: call keys, LIDs and phone numbers. Never commit.
+testdata/private/
+
+# WhatsApp sessions used for manual calls.
+*.db
+auth/
