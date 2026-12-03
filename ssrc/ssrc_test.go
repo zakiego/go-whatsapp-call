@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zakiego/wacall/internal/capture"
+	"github.com/zakiego/go-whatsapp-call/internal/capture"
 )
 
 // Our uplink SSRC in a recorded call must come out of the derivation. The

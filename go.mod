@@ -1,4 +1,4 @@
-module github.com/zakiego/wacall
+module github.com/zakiego/go-whatsapp-call
 
 go 1.26.11
 

@@ -20,11 +20,11 @@ import (
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 
-	"github.com/zakiego/wacall/mlow"
-	"github.com/zakiego/wacall/relay"
-	"github.com/zakiego/wacall/rtp"
-	"github.com/zakiego/wacall/srtp"
-	"github.com/zakiego/wacall/ssrc"
+	"github.com/zakiego/go-whatsapp-call/mlow"
+	"github.com/zakiego/go-whatsapp-call/relay"
+	"github.com/zakiego/go-whatsapp-call/rtp"
+	"github.com/zakiego/go-whatsapp-call/srtp"
+	"github.com/zakiego/go-whatsapp-call/ssrc"
 )
 
 // Options tune a call. Zero values pick the defaults.

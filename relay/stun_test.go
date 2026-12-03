@@ -5,8 +5,8 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/zakiego/wacall/internal/capture"
-	"github.com/zakiego/wacall/ssrc"
+	"github.com/zakiego/go-whatsapp-call/internal/capture"
+	"github.com/zakiego/go-whatsapp-call/ssrc"
 )
 
 func TestRealCallSTUN(t *testing.T) {

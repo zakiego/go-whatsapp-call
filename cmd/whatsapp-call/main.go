@@ -1,9 +1,9 @@
-// Command wacall links a WhatsApp account and places test calls with the
-// wacall library.
+// Command whatsapp-call links a WhatsApp account and places test calls with
+// the go-whatsapp-call library.
 //
-//	wacall [-db wacall.db] link             link this tool as a device (QR in qr.png)
-//	wacall [-db wacall.db] call <phone> <audio file>
-//	wacall [-db wacall.db] -text "Halo..." call <phone>   speak text with ElevenLabs
+//	whatsapp-call [-db whatsapp-call.db] link             link this tool as a device (QR in qr.png)
+//	whatsapp-call [-db whatsapp-call.db] call <phone> <audio file>
+//	whatsapp-call [-db whatsapp-call.db] -text "Halo..." call <phone>   speak text with ElevenLabs
 //
 // Audio is decoded with ffmpeg to 16 kHz mono.
 package main
@@ -31,12 +31,12 @@ import (
 	waLog "go.mau.fi/whatsmeow/util/log"
 	_ "modernc.org/sqlite"
 
-	"github.com/zakiego/wacall/call"
-	"github.com/zakiego/wacall/mlow"
+	"github.com/zakiego/go-whatsapp-call/call"
+	"github.com/zakiego/go-whatsapp-call/mlow"
 )
 
 func main() {
-	dbPath := flag.String("db", "wacall.db", "whatsmeow session database")
+	dbPath := flag.String("db", "whatsapp-call.db", "whatsmeow session database")
 	tempo := flag.Float64("tempo", 1.17, "ffmpeg atempo applied to the clip (the working caller used 1.17)")
 	ring := flag.Duration("ring", 60*time.Second, "how long to ring")
 	text := flag.String("text", "", "speak this with ElevenLabs instead of playing a file")
@@ -63,15 +63,15 @@ func main() {
 				break
 			}
 		} else if flag.NArg() != 3 {
-			err = errors.New("usage: wacall call <phone> <audio file> | wacall -text \"...\" call <phone>")
+			err = errors.New("usage: whatsapp-call call <phone> <audio file> | whatsapp-call -text \"...\" call <phone>")
 			break
 		}
 		err = placeCall(ctx, *dbPath, flag.Arg(1), audio, *tempo, *ring, *leadIn)
 	default:
-		err = errors.New("usage: wacall link | wacall call <phone> <audio file>")
+		err = errors.New("usage: whatsapp-call link | whatsapp-call call <phone> <audio file>")
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "wacall:", err)
+		fmt.Fprintln(os.Stderr, "whatsapp-call:", err)
 		os.Exit(1)
 	}
 }
@@ -140,7 +140,7 @@ func placeCall(ctx context.Context, dbPath, phone, audioFile string, tempo float
 		return err
 	}
 	if cli.Store.ID == nil {
-		return errors.New("not linked: run wacall link first")
+		return errors.New("not linked: run whatsapp-call link first")
 	}
 	connected := make(chan struct{}, 1)
 	cli.AddEventHandler(func(evt any) {

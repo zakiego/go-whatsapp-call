@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/zakiego/wacall/mlow"
+	"github.com/zakiego/go-whatsapp-call/mlow"
 )
 
 // loadingSound is a soft two-note blip every 0.75 s, quiet enough to read as
@@ -86,6 +86,6 @@ func elevenLabsTTS(ctx context.Context, keyFile, voiceID, text string) (string, 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("ElevenLabs: HTTP %d: %.200s", resp.StatusCode, audio)
 	}
-	path := filepath.Join(os.TempDir(), "wacall-tts.mp3")
+	path := filepath.Join(os.TempDir(), "whatsapp-call-tts.mp3")
 	return path, os.WriteFile(path, audio, 0o600)
 }

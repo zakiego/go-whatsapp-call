@@ -14,7 +14,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/zakiego/wacall/srtp"
+	"github.com/zakiego/go-whatsapp-call/srtp"
 )
 
 const (
@@ -49,7 +49,7 @@ type Sender struct {
 // a random value below 0x8000). cname names the stream in SDES.
 func NewSender(ssrc uint32, keys *srtp.Keys, tsStart uint32, cname string) *Sender {
 	if cname == "" {
-		cname = fmt.Sprintf("wacall-%08x", ssrc)
+		cname = fmt.Sprintf("whatsapp-call-%08x", ssrc)
 	}
 	return &Sender{ssrc: ssrc, keys: keys, tagLen: srtp.DefaultTagLen, cname: cname, seq: 1, ts: tsStart}
 }

@@ -1,4 +1,4 @@
-# wacall plan
+# go-whatsapp-call plan
 
 Goal: a pure Go (no cgo) library that places a 1:1 WhatsApp voice call from a
 whatsmeow session, plays an audio clip to the callee, and hangs up. First user:
@@ -20,7 +20,7 @@ real calls, and observing other implementations. No code is copied from them
 | 5 | Signaling: offer, ack, preaccept, accept, terminate over whatsmeow `DangerousInternals().SendNode`; call key encrypted per device with `EncryptMessageForDevices` (it pads; don't pad twice) | `call` | done, live |
 | 6 | Codec: MLow via the libopus fork's wasm on wazero, 16 kHz mono, 60 ms frames | `mlow` | done, matches the Node encoder byte for byte |
 | 7 | API: `call.Play(ctx, client, jid, pcm, opts)`: ring, play after answer, hang up | `call` | done, live |
-| 8 | CLI for manual tests: `wacall link`, `wacall call <number> <file>` | `cmd/wacall` | done |
+| 8 | CLI for manual tests: `whatsapp-call link`, `whatsapp-call call <number> <file>` | `cmd/whatsapp-call` | done |
 
 ## Protocol facts confirmed by tests
 
@@ -34,13 +34,13 @@ real calls, and observing other implementations. No code is copied from them
 
 ## Status
 
-2026-12-03: first full call from Go. The phone rang, the callee answered and heard the clip, and wacall hung up by itself.
+2026-12-03: first full call from Go. The phone rang, the callee answered and heard the clip, and the library hung up by itself.
 
 ## Open questions
 
 1. Downlink decryption: keys from the call key with `<peer>:0@lid` don't verify. The accept carried `<encopt keygen="2"/>` and no `raw_e2e`. Not needed for one-way playback; needed for two-way calls later.
 2. Codec (decided: MLow). Plain Opus played nothing in a live test. The working Node stack sends MLow (Meta's codec, from a libopus fork extracted from the app). Its license is unclear. Test whether plain Opus frames (TOC configs WhatsApp advertises: `opus` 8000/16000) play on the phone. If yes, run stock libopus (BSD) compiled to WebAssembly through wazero.
-3. License for wacall itself.
+3. License for go-whatsapp-call itself.
 
 ## Testing
 

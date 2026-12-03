@@ -1,4 +1,4 @@
-# wacall
+# go-whatsapp-call
 
 Place a 1:1 WhatsApp voice call from a [whatsmeow](https://github.com/tulir/whatsmeow) session, play an audio clip once the callee answers, and hang up. Pure Go, no cgo.
 
@@ -15,10 +15,10 @@ res, err := call.Play(ctx, client, types.NewJID("6281234567890", types.DefaultUs
 ## CLI
 
 ```bash
-go build -o wacall ./cmd/wacall
-./wacall link                                   # scan qr.png from WhatsApp > Linked devices
-./wacall call 6281234567890 clip.mp3            # needs ffmpeg
-./wacall -text "Halo" -elevenlabs-key-file ~/key call 6281234567890
+go build -o whatsapp-call ./cmd/whatsapp-call
+./whatsapp-call link                                   # scan qr.png from WhatsApp > Linked devices
+./whatsapp-call call 6281234567890 clip.mp3            # needs ffmpeg
+./whatsapp-call -text "Halo" -elevenlabs-key-file ~/key call 6281234567890
 ```
 
 ## Layout

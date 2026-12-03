@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/zakiego/wacall/internal/capture"
-	"github.com/zakiego/wacall/srtp"
+	"github.com/zakiego/go-whatsapp-call/internal/capture"
+	"github.com/zakiego/go-whatsapp-call/srtp"
 )
 
 // Feeding the recorded codec frames must reproduce the recorded uplink: the

@@ -8,7 +8,7 @@ import (
 	waBinary "go.mau.fi/whatsmeow/binary"
 	"go.mau.fi/whatsmeow/types"
 
-	"github.com/zakiego/wacall/relay"
+	"github.com/zakiego/go-whatsapp-call/relay"
 )
 
 func TestCallKeyPlaintext(t *testing.T) {

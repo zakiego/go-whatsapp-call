@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/zakiego/wacall/internal/capture"
+	"github.com/zakiego/go-whatsapp-call/internal/capture"
 )
 
 func TestEncodeSine(t *testing.T) {

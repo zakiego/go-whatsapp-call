@@ -4,3 +4,5 @@ testdata/private/
 # WhatsApp sessions used for manual calls.
 *.db
 auth/
+*.db-shm
+*.db-wal

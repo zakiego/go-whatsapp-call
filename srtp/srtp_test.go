@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/zakiego/wacall/internal/capture"
+	"github.com/zakiego/go-whatsapp-call/internal/capture"
 )
 
 // A recorded call: our encryption must reproduce every uplink packet byte for

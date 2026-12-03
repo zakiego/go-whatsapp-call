@@ -14,7 +14,7 @@ import (
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/zakiego/wacall/relay"
+	"github.com/zakiego/go-whatsapp-call/relay"
 )
 
 // Values the official clients send and the working caller copied. Their
