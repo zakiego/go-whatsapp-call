@@ -1,0 +1,37 @@
+---
+title: Changelog
+description: Every go-whatsapp-call release, newest first.
+---
+
+go-whatsapp-call uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`. Pin one in your `go.mod` with `go get github.com/zakiego/go-whatsapp-call@vX.Y.Z`.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Calls
+
+- Added: `call.Play` places a 1:1 WhatsApp voice call from a whatsmeow session, plays a clip once the callee answers, and hangs up.
+- Added: An optional lead-in sound loops after the answer, and an optional outro sound plays after the clip.
+- Added: `call.Result` says whether the call was answered, how much played, and whether you, the callee or the ring timeout ended it.
+
+### Audio
+
+- Added: An MLow encoder that runs a libopus fork as WebAssembly on wazero, so the library needs no cgo.
+- Added: Media goes out as RTP with the WARP extension, encrypted end to end with per-direction keys and a WARP MI tag.
+
+### Relays
+
+- Added: Calls reach WhatsApp's relays over a WebRTC DataChannel, with STUN allocate, binding and keepalive.
+
+### CLI
+
+- Added: `whatsapp-call link` links the CLI as a device, and `whatsapp-call call <phone> <file>` places a test call.
+- Added: `-text` with `-elevenlabs-key-file` speaks text through ElevenLabs instead of playing a file.
+
+### Docs
+
+- Added: A website with a quick start, the Go API, the CLI, how a call works, the full protocol reference and `/llms.txt`.
