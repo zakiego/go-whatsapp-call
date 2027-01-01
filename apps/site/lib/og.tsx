@@ -5,9 +5,10 @@ import { MARK_PATHS } from "@/components/mark"
 import { site } from "./site"
 
 // Social cards, 1200 x 630 (docs/style/ui.md, Social card). Satori reads WOFF
-// but not WOFF2, so the static @fontsource package supplies Inter, read from
-// the site's own node_modules (the build runs in apps/site). Satori can't read
-// CSS variables, so the token values are copied here.
+// but not WOFF2, and @fontsource/inter 6 ships only WOFF2, so the 5.3.2 WOFF
+// cuts live in lib/og-fonts (OFL, see OFL.txt there), read relative to the site
+// (the build runs in apps/site). Satori can't read CSS variables, so the token
+// values are copied here.
 const INK = "#08090a"
 const PAPER = "#f7f8f8"
 const DIM = "#8a8f98"
@@ -15,7 +16,7 @@ const RULE = "#23252a"
 
 export const ogSize = { width: 1200, height: 630 }
 
-const font = (file: string) => readFile(join(process.cwd(), "node_modules/@fontsource/inter/files", file))
+const font = (file: string) => readFile(join(process.cwd(), "lib/og-fonts", file))
 
 function MarkSvg({ size }: { size: number }) {
   return (
